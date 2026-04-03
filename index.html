@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0c0c0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Heavy Duty">
+<link rel="manifest" href="manifest.json">
+<title>Heavy Duty Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0c0c0c;
+  --surface: #181818;
+  --card:    #222;
+  --border:  #2e2e2e;
+  --red:     #e63946;
+  --orange:  #f4a261;
+  --green:   #2dc653;
+  --blue:    #4a9eda;
+  --text:    #f0f0f0;
+  --muted:   #777;
+  --nav-h:   60px;
+  --safe-b:  env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);
+  font-family:'Barlow',sans-serif;font-size:15px;overflow:hidden}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;bottom:calc(var(--nav-h) + var(--safe-b));
+  display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+/* ── TOP HEADER ── */
+.top-header{height:52px;background:var(--bg);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.top-header h1{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px}
+.top-header .sub{font-size:11px;color:var(--muted);margin-left:auto;letter-spacing:1px;text-transform:uppercase}
+.back-btn{background:none;border:none;color:var(--red);font-size:22px;cursor:pointer;
+  padding:8px;margin-left:-8px;line-height:1}
+
+/* ── SCROLL ── */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;
+  height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);
+  background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100}
+.nav-btn{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;color:var(--muted);
+  font-family:'Barlow',sans-serif;font-size:9px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;padding-top:6px;transition:color .15s}
+.nav-btn .ni{font-size:19px}
+.nav-btn.active{color:var(--red)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:3px;
+  padding:13px;margin-bottom:9px}
+.card-title{font-weight:700;font-size:16px}
+.card-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+/* ── BADGES ── */
+.badge{padding:2px 7px;border-radius:2px;font-size:10px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase}
+.br{background:rgba(230,57,70,.18);color:var(--red)}
+.bo{background:rgba(244,162,97,.18);color:var(--orange)}
+.bg{background:rgba(45,198,83,.18);color:var(--green)}
+.bb{background:rgba(74,158,218,.18);color:var(--blue)}
+.bm{background:rgba(119,119,119,.15);color:var(--muted)}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:calc(var(--nav-h) + var(--safe-b) + 14px);right:18px;
+  width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;
+  font-size:28px;border:none;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;box-shadow:0 4px 14px rgba(230,57,70,.45);z-index:50;
+  transition:transform .15s}
+.fab:active{transform:scale(.93)}
+
+/* ── SET CARDS ── */
+.set-card{background:var(--surface);border:1px solid var(--border);
+  border-left:3px solid var(--border);border-radius:3px;
+  padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;gap:9px}
+.set-card.sw {border-left-color:var(--red)}
+.set-card.swu{border-left-color:var(--muted)}
+.set-card.sr {border-left-color:var(--orange)}
+.set-card.sf {border-left-color:var(--blue)}
+.set-type{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;
+  min-width:26px;text-align:center}
+.sw  .set-type{color:var(--red)}
+.swu .set-type{color:var(--muted)}
+.sr  .set-type{color:var(--orange)}
+.sf  .set-type{color:var(--blue)}
+.set-ex{flex:1;font-size:13px;font-weight:600;line-height:1.2}
+.set-ex small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+.set-nums{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;white-space:nowrap}
+.set-icons{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fail-dot{color:var(--red);font-size:12px}
+.del-x{background:none;border:1px solid var(--border);color:var(--muted);
+  font-size:11px;padding:3px 5px;border-radius:2px;cursor:pointer;line-height:1}
+.del-x:active{color:var(--red);border-color:var(--red)}
+
+/* ── PRE-EXHAUST GROUP ── */
+.pe-group{border-left:2px solid var(--orange);padding-left:10px;margin-bottom:8px;margin-left:2px}
+.pe-label{font-size:10px;color:var(--orange);font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:4px 0 5px;display:flex;align-items:center;gap:4px}
+
+/* ── SESSION ACTION BAR ── */
+.sess-actions{padding:9px 12px;background:var(--bg);border-top:1px solid var(--border);
+  display:flex;gap:7px;flex-shrink:0}
+.act-btn{flex:1;height:44px;border:1px solid var(--border);border-radius:3px;
+  background:var(--surface);color:var(--text);font-family:'Barlow',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .1s}
+.act-btn:active{opacity:.7}
+.act-primary{background:var(--red);border-color:var(--red);color:#fff}
+.act-warn{border-color:var(--orange);color:var(--orange)}
+.act-timer{border-color:var(--blue);color:var(--blue)}
+
+/* ── READINESS STRIP ── */
+.ready-strip{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:7px 14px;display:flex;gap:14px;align-items:center;flex-shrink:0;overflow-x:auto}
+.ready-item{font-size:12px;color:var(--muted);white-space:nowrap}
+.ready-item strong{color:var(--text)}
+
+/* ── SESSION HEADER ── */
+#sess-head{flex-direction:column;align-items:flex-start;height:auto;padding:9px 14px}
+#sess-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;
+  line-height:1;margin-top:1px}
+#sess-timer{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-top:2px}
+#sess-timer.warn{color:var(--orange)}
+#sess-timer.danger{color:var(--red)}
+
+/* ── MODALS ── */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;
+  display:none;align-items:flex-end}
+.modal.open{display:flex}
+.modal-sheet{background:var(--surface);border:1px solid var(--border);
+  border-bottom:none;border-radius:10px 10px 0 0;width:100%;
+  max-height:91vh;overflow-y:auto;
+  padding:18px 15px calc(16px + var(--safe-b));
+  animation:su .22s ease-out}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;
+  margin-bottom:15px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:0;line-height:1}
+
+/* ── FORMS ── */
+.fg{margin-bottom:13px}
+.fl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:5px;display:block}
+.fi{width:100%;height:46px;background:var(--card);border:1px solid var(--border);
+  border-radius:3px;color:var(--text);font-family:'Barlow',sans-serif;font-size:16px;
+  padding:0 11px;outline:none;-webkit-appearance:none;appearance:none}
+.fi:focus{border-color:var(--red)}
+.fi::placeholder{color:var(--muted)}
+select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M5 6L0 0h10z' fill='%23666'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.frow{display:flex;gap:9px}
+.frow .fg{flex:1}
+.fhint{font-size:12px;color:var(--orange);margin-top:3px}
+.fhint.good{color:var(--green)}
+.cbg{display:flex;align-items:center;gap:10px;height:46px;padding:0 11px;
+  background:var(--card);border:1px solid var(--border);border-radius:3px;cursor:pointer}
+.cbg input{width:18px;height:18px;accent-color:var(--red);cursor:pointer}
+.cbg label{font-size:14px;font-weight:500;cursor:pointer}
+
+/* ── BUTTONS ── */
+.btn{width:100%;height:50px;border:none;border-radius:3px;
+  font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:6px;
+  transition:opacity .15s}
+.btn:active{opacity:.8}
+.btn-p{background:var(--red);color:#fff}
+.btn-s{background:var(--card);color:var(--text);border:1px solid var(--border);margin-top:8px}
+.btn-w{background:rgba(244,162,97,.12);color:var(--orange);border:1px solid var(--orange)}
+.btn-d{background:rgba(230,57,70,.12);color:var(--red);border:1px solid var(--red)}
+
+/* ── SECTION HEADERS ── */
+.sec-head{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;padding:10px 0 5px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.mg-head{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;padding:9px 0 3px}
+.divider{height:1px;background:var(--border);margin:8px 0}
+
+/* ── TIMER MODAL ── */
+.timer-disp{font-family:'Bebas Neue',sans-serif;font-size:78px;letter-spacing:4px;
+  text-align:center;color:var(--text);margin:4px 0 12px;line-height:1;transition:color .3s}
+.timer-disp.done{color:var(--green)}
+.timer-disp.urgent{color:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.6}}
+.t-presets{display:flex;gap:8px;margin-bottom:14px}
+.t-pre{flex:1;height:44px;border:1px solid var(--border);border-radius:3px;
+  background:var(--card);color:var(--muted);font-family:'Barlow',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.t-pre.active{border-color:var(--red);color:var(--red)}
+.t-ctrl{display:flex;gap:7px}
+.t-ctrl button{flex:1;height:50px;border:1px solid var(--border);border-radius:3px;
+  background:var(--surface);color:var(--text);font-family:'Barlow',sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.t-ctrl .ts{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* ── PROGRESS ── */
+.h-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:9px}
+.h-date{font-size:11px;color:var(--muted);min-width:68px}
+.h-kg{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;flex:1}
+.h-arr{font-size:15px}
+.au{color:var(--green)} .ad{color:var(--red)} .as{color:var(--muted)}
+.h-meta{font-size:11px;color:var(--muted);text-align:right;line-height:1.5}
+
+/* ── OVERLOAD ── */
+.ol-card{background:rgba(244,162,97,.07);border:1px solid rgba(244,162,97,.28);
+  border-radius:3px;padding:11px;margin-bottom:7px}
+.ol-name{font-weight:700;margin-bottom:3px}
+.ol-detail{font-size:12px;color:var(--muted)}
+.ol-tip{font-size:12px;color:var(--green);font-weight:600;margin-top:4px}
+
+/* ── PRs ── */
+.pr-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);gap:9px}
+.pr-name{flex:1;font-weight:600;font-size:14px}
+.pr-kg{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--green)}
+.pr-meta{font-size:10px;color:var(--muted);text-align:right;line-height:1.6}
+
+/* ── ROUTINES ── */
+.r-card{background:var(--surface);border:1px solid var(--border);border-radius:3px;
+  margin-bottom:10px;overflow:hidden}
+.r-head{background:var(--card);padding:11px 13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;user-select:none}
+.r-title{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1.5px;color:var(--red)}
+.r-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.r-body{padding:8px 13px;display:none}
+.r-body.open{display:block}
+.r-slabel{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--orange);margin:9px 0 5px}
+.r-ex{padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;
+  gap:7px;font-size:13px}
+.r-ex:last-child{border-bottom:none}
+.r-sets{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.proto-t{width:100%;border-collapse:collapse;margin-top:6px}
+.proto-t td{padding:7px 9px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:top}
+.proto-t td:first-child{color:var(--muted);font-weight:600;width:44%}
+.proto-t td:last-child{font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* ── EXERCISES ── */
+.ex-row{background:var(--surface);border:1px solid var(--border);border-radius:3px;
+  padding:9px 13px;display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.ex-row span{flex:1;font-weight:600;font-size:14px}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty .ei{font-size:44px;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.7}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:9px 18px;font-size:13px;font-weight:600;z-index:999;
+  transition:transform .28s ease;pointer-events:none;white-space:nowrap;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.warn{border-color:var(--orange);color:var(--orange)}
+.toast.err{border-color:var(--red);color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     SCREENS
+════════════════════════════════════════════════════ -->
+
+<!-- Sessions -->
+<div id="screen-sessions" class="screen active">
+  <div class="top-header">
+    <h1>HEAVY DUTY</h1>
+    <span class="sub">SESSIONS</span>
+  </div>
+  <div class="scroll" id="sessions-list"></div>
+  <button class="fab" id="fab-new">+</button>
+</div>
+
+<!-- Active Session -->
+<div id="screen-session" class="screen">
+  <div class="top-header" id="sess-head">
+    <div style="display:flex;align-items:center;gap:8px;width:100%">
+      <button class="back-btn" id="btn-back">←</button>
+      <div style="flex:1">
+        <div id="sess-title">SESSION</div>
+        <div id="sess-timer"></div>
+      </div>
+    </div>
+  </div>
+  <div class="ready-strip" id="ready-strip"></div>
+  <div class="scroll" id="sets-list"></div>
+  <div class="sess-actions">
+    <button class="act-btn act-primary" id="btn-log-set">＋ Set</button>
+    <button class="act-btn act-warn"    id="btn-pre-ex">⚡ Pre-Ex</button>
+    <button class="act-btn act-timer"   id="btn-timer">⏱ Timer</button>
+  </div>
+</div>
+
+<!-- Progress -->
+<div id="screen-progress" class="screen">
+  <div class="top-header"><h1>PROGRESS</h1></div>
+  <div class="scroll">
+    <div class="fg">
+      <label class="fl">Exercise</label>
+      <select class="fi" id="prog-sel"></select>
+    </div>
+    <div id="prog-content"></div>
+  </div>
+</div>
+
+<!-- Routines -->
+<div id="screen-routines" class="screen">
+  <div class="top-header"><h1>HD ROUTINES</h1></div>
+  <div class="scroll" id="routines-content"></div>
+</div>
+
+<!-- Stats (PRs + Overload) -->
+<div id="screen-stats" class="screen">
+  <div class="top-header"><h1>STATS</h1></div>
+  <div class="scroll" id="stats-content"></div>
+</div>
+
+<!-- Exercises -->
+<div id="screen-more" class="screen">
+  <div class="top-header">
+    <h1>EXERCISES</h1>
+    <button id="btn-add-ex" style="background:none;border:none;color:var(--red);font-size:26px;cursor:pointer;margin-left:auto;line-height:1">+</button>
+  </div>
+  <div class="scroll" id="ex-list"></div>
+</div>
+
+<!-- ════════ BOTTOM NAV ════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-screen="sessions"><span class="ni">📋</span><span>Sessions</span></button>
+  <button class="nav-btn" data-screen="progress">   <span class="ni">📊</span><span>Progress</span></button>
+  <button class="nav-btn" data-screen="routines">   <span class="ni">📖</span><span>Routines</span></button>
+  <button class="nav-btn" data-screen="stats">      <span class="ni">🏆</span><span>Stats</span></button>
+  <button class="nav-btn" data-screen="more">       <span class="ni">⚙️</span><span>More</span></button>
+</nav>
+
+<!-- ════════════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════════ -->
+
+<!-- New Session -->
+<div id="m-new-session" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-title">NEW SESSION<button class="modal-close" data-close="m-new-session">✕</button></div>
+    <div class="fg"><label class="fl">Session</label>
+      <select class="fi" id="ns-sess"><option value="">— Free training —</option></select></div>
+    <div class="fl" style="margin-bottom:9px">Readiness</div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Sleep (hrs)</label><input class="fi" type="number" id="ns-sleep" placeholder="7.5" step="0.5" min="0" max="14"></div>
+      <div class="fg"><label class="fl">Stress /10</label><input class="fi" type="number" id="ns-stress" placeholder="3" min="1" max="10"></div>
+      <div class="fg"><label class="fl">Energy /10</label><input class="fi" type="number" id="ns-energy" placeholder="8" min="1" max="10"></div>
+    </div>
+    <div class="fg"><label class="fl">Notes (optional)</label><input class="fi" type="text" id="ns-notes" placeholder="e.g. shoulder tight, skipping OHP"></div>
+    <button class="btn btn-p" id="btn-create-sess">START SESSION</button>
+    <button class="btn btn-s" data-close="m-new-session">Cancel</button>
+  </div>
+</div>
+
+<!-- Log Set -->
+<div id="m-log-set" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-title">LOG SET<button class="modal-close" data-close="m-log-set">✕</button></div>
+    <div class="fg"><label class="fl">Exercise</label>
+      <select class="fi" id="ls-ex"></select>
+      <div class="fhint" id="ls-hint" style="display:none"></div></div>
+    <div class="fg"><label class="fl">Set type</label>
+      <select class="fi" id="ls-type">
+        <option value="working">Working (W)</option>
+        <option value="warmup">Warm-up (WU)</option>
+        <option value="rest_pause">Rest-Pause (RP)</option>
+        <option value="forced">Forced Rep (FR)</option>
+      </select></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Weight kg</label><input class="fi" type="number" id="ls-kg" placeholder="80" step="0.5" min="0"></div>
+      <div class="fg"><label class="fl">Reps</label><input class="fi" type="number" id="ls-reps" placeholder="8" min="1"></div>
+      <div class="fg"><label class="fl">RPE</label><input class="fi" type="number" id="ls-rpe" placeholder="10" min="1" max="10"></div>
+    </div>
+    <div class="fg"><label class="cbg"><input type="checkbox" id="ls-fail"><label for="ls-fail">Reached absolute failure</label></label></div>
+    <button class="btn btn-p" id="btn-ls-submit">LOG SET</button>
+    <button class="btn btn-s" data-close="m-log-set">Cancel</button>
+  </div>
+</div>
+
+<!-- Pre-Exhaust -->
+<div id="m-pre-ex" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-title">⚡ PRE-EXHAUST<button class="modal-close" data-close="m-pre-ex">✕</button></div>
+    <div class="fg"><label class="fl">Quick-select HD pair</label>
+      <select class="fi" id="pe-quick"><option value="">— choose a pair —</option></select></div>
+    <div class="divider"></div>
+    <div class="r-slabel">① Isolation</div>
+    <div class="fg"><select class="fi" id="pe-iso-ex"></select></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Weight kg</label><input class="fi" type="number" id="pe-iso-kg" placeholder="50" step="0.5"></div>
+      <div class="fg"><label class="fl">Reps</label><input class="fi" type="number" id="pe-iso-reps" placeholder="12"></div>
+    </div>
+    <div class="r-slabel" style="color:var(--red)">② Compound  (&lt;5 sec!)</div>
+    <div class="fg"><select class="fi" id="pe-cmp-ex"></select></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Weight kg</label><input class="fi" type="number" id="pe-cmp-kg" placeholder="80" step="0.5"></div>
+      <div class="fg"><label class="fl">Reps</label><input class="fi" type="number" id="pe-cmp-reps" placeholder="6"></div>
+    </div>
+    <div class="fg"><label class="cbg"><input type="checkbox" id="pe-fail" checked><label for="pe-fail">Both reached failure</label></label></div>
+    <button class="btn btn-w" id="btn-pe-submit">LOG PAIR</button>
+    <button class="btn btn-s" data-close="m-pre-ex">Cancel</button>
+  </div>
+</div>
+
+<!-- Rest Timer -->
+<div id="m-timer" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-title">REST TIMER<button class="modal-close" onclick="closeTimer()">✕</button></div>
+    <div class="timer-disp" id="t-disp">3:00</div>
+    <div class="t-presets">
+      <button class="t-pre" id="tp10"  onclick="setTimer(10)">10 s  RP</button>
+      <button class="t-pre active" id="tp180" onclick="setTimer(180)">3 min</button>
+      <button class="t-pre" id="tp300" onclick="setTimer(300)">5 min</button>
+    </div>
+    <div class="t-ctrl">
+      <button class="ts" onclick="startTimer()">▶ Start</button>
+      <button onclick="pauseTimer()">⏸ Pause</button>
+      <button onclick="resetTimer()">↺ Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div id="m-confirm" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-title">CONFIRM DELETE</div>
+    <p id="confirm-msg" style="color:var(--muted);margin-bottom:18px;font-size:14px;line-height:1.6"></p>
+    <button class="btn btn-d" id="btn-confirm-yes">Yes, Delete</button>
+    <button class="btn btn-s" data-close="m-confirm">Cancel</button>
+  </div>
+</div>
+
+<!-- Add Exercise -->
+<div id="m-add-ex" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-title">ADD EXERCISE<button class="modal-close" data-close="m-add-ex">✕</button></div>
+    <div class="fg"><label class="fl">Name</label><input class="fi" type="text" id="ae-name" placeholder="e.g. Cable Fly"></div>
+    <div class="fg"><label class="fl">Muscle group</label><input class="fi" type="text" id="ae-group" placeholder="e.g. Chest"></div>
+    <button class="btn btn-p" id="btn-ae-submit">ADD</button>
+    <button class="btn btn-s" data-close="m-add-ex">Cancel</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+
+const DEFAULT_EXERCISES = [
+  {name:'Bench Press',muscleGroup:'Chest'},{name:'Incline Barbell Press',muscleGroup:'Chest'},
+  {name:'Incline DB Press',muscleGroup:'Chest'},{name:'Weighted Dip',muscleGroup:'Chest'},
+  {name:'Pec Deck',muscleGroup:'Chest'},{name:'Dumbbell Fly',muscleGroup:'Chest'},
+  {name:'Overhead Press',muscleGroup:'Shoulders'},{name:'Lateral Raise',muscleGroup:'Shoulders'},
+  {name:'Face Pull',muscleGroup:'Shoulders'},
+  {name:'Barbell Row',muscleGroup:'Back'},{name:'Seated Cable Row',muscleGroup:'Back'},
+  {name:'Lat Pulldown',muscleGroup:'Back'},{name:'Pull-Ups',muscleGroup:'Back'},
+  {name:'Straight-Arm Pulldown',muscleGroup:'Back'},{name:'Deadlift',muscleGroup:'Back'},
+  {name:'Romanian Deadlift',muscleGroup:'Legs'},{name:'Stiff-Leg Deadlift',muscleGroup:'Legs'},
+  {name:'Squat',muscleGroup:'Legs'},{name:'Leg Press',muscleGroup:'Legs'},
+  {name:'Leg Extension',muscleGroup:'Legs'},{name:'Leg Curl',muscleGroup:'Legs'},
+  {name:'Calf Raise',muscleGroup:'Legs'},
+  {name:'Barbell Curl',muscleGroup:'Biceps'},{name:'Dumbbell Curl',muscleGroup:'Biceps'},
+  {name:'Concentration Curl',muscleGroup:'Biceps'},
+  {name:'Tricep Pushdown',muscleGroup:'Triceps'},{name:'Overhead Tricep Extension',muscleGroup:'Triceps'},
+  {name:'Close-Grip Bench Press',muscleGroup:'Triceps'},
+];
+
+const PE_PAIRS = [
+  {iso:'Leg Extension',        cmp:'Squat',            mg:'Quads'},
+  {iso:'Leg Extension',        cmp:'Leg Press',        mg:'Quads'},
+  {iso:'Pec Deck',             cmp:'Weighted Dip',     mg:'Chest'},
+  {iso:'Pec Deck',             cmp:'Bench Press',      mg:'Chest'},
+  {iso:'Dumbbell Fly',         cmp:'Weighted Dip',     mg:'Chest'},
+  {iso:'Straight-Arm Pulldown',cmp:'Barbell Row',      mg:'Back'},
+  {iso:'Straight-Arm Pulldown',cmp:'Deadlift',         mg:'Back'},
+  {iso:'Lateral Raise',        cmp:'Overhead Press',   mg:'Shoulders'},
+  {iso:'Concentration Curl',   cmp:'Barbell Curl',     mg:'Biceps'},
+];
+
+const ROUTINES = [
+  {name:'Beginner (2×/week)',
+   desc:'Weeks 1–6 · 2 sessions/week · Stop 1 rep short of failure first 2 weeks',
+   sessions:[
+    {label:'A (Mon)',exs:[{n:'Leg Press','s':'1×8–12'},{n:'Bench Press',s:'1×6–10'},{n:'Seated Cable Row',s:'1×8–12'},{n:'Overhead Press',s:'1×6–10'}]},
+    {label:'B (Thu)',exs:[{n:'Romanian Deadlift',s:'1×8–10'},{n:'Incline DB Press',s:'1×8–12'},{n:'Lat Pulldown',s:'1×8–12'},{n:'Barbell Curl',s:'1×8–12'},{n:'Tricep Pushdown',s:'1×10–15'}]},
+  ]},
+  {name:'Intermediate (4×/week)',
+   desc:'Months 3–12 · Pre-exhaust pairings · Min 48 h between sessions',
+   sessions:[
+    {label:'A (Mon)',exs:[{n:'Leg Extension → Squat',s:'pre-exhaust',pe:1},{n:'Stiff-Leg Deadlift',s:'1×8–10'},{n:'Calf Raise',s:'1×12–15'}]},
+    {label:'B (Wed)',exs:[{n:'Pec Deck → Weighted Dip',s:'pre-exhaust',pe:1},{n:'Incline Barbell Press',s:'1×6–10'},{n:'Overhead Press',s:'1×6–10'}]},
+    {label:'C (Fri)',exs:[{n:'Straight-Arm PD → Barbell Row',s:'pre-exhaust',pe:1},{n:'Deadlift',s:'1×6–8'}]},
+    {label:'D (Sun)',exs:[{n:'Barbell Curl',s:'1×8–12'},{n:'Overhead Tricep Extension',s:'1×10–12'}]},
+  ]},
+  {name:'Ideal Routine (Advanced)',
+   desc:'4–7 days between sessions · Twice per fortnight · Advanced only',
+   sessions:[
+    {label:'Workout 1',exs:[{n:'Leg Extension → Squat',s:'pre-exhaust',pe:1},{n:'Leg Curl',s:'1×to fail'},{n:'Calf Raise',s:'1×to fail'}]},
+    {label:'Workout 2',exs:[{n:'Pec Deck → Dip',s:'pre-exhaust',pe:1},{n:'Lateral Raise → OHP',s:'pre-exhaust',pe:1},{n:'Str-Arm PD → Bent Row',s:'pre-exhaust',pe:1},{n:'Barbell Curl',s:'1×to fail'},{n:'Overhead Tricep Extension',s:'1×to fail'}]},
+  ]},
+];
+
+const PROTOCOLS=[
+  ['Tempo','1–2 s up  ·  1 s hold  ·  3–4 s down'],
+  ['Warm-up sets','50% × 8 reps, then 70% × 4 reps'],
+  ['Rest between exercises','3–5 minutes'],
+  ['Pre-exhaust transition','< 5 seconds'],
+  ['Rest-pause window','10–15 seconds ONLY'],
+  ['Forced reps','2–3 after failure, max'],
+  ['Session max duration','45 minutes'],
+  ['Min rest per muscle','48 h beginner / 72 h+ advanced'],
+];
+
+const TYPE_MAP = {working:'W',warmup:'WU',rest_pause:'RP',forced:'FR'};
+const TYPE_CLS = {working:'sw',warmup:'swu',rest_pause:'sr',forced:'sf'};
+
+// ═══════════════════════════════════════════════════════════════
+// DATABASE  (IndexedDB)
+// ═══════════════════════════════════════════════════════════════
+
+const DB = (() => {
+  let _db;
+
+  const p = (fn) => new Promise((ok, fail) => { const r = fn(); r.onsuccess = () => ok(r.result); r.onerror = fail; });
+  const store = (name, mode='readonly') => _db.transaction(name, mode).objectStore(name);
+
+  return {
+    async init() {
+      await new Promise((ok, fail) => {
+        const r = indexedDB.open('hd_gym_v1', 1);
+        r.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('exercises')) {
+            const s = d.createObjectStore('exercises', {keyPath:'id',autoIncrement:true});
+            s.createIndex('name','name',{unique:true});
+          }
+          if (!d.objectStoreNames.contains('sessions')) {
+            const s = d.createObjectStore('sessions', {keyPath:'id',autoIncrement:true});
+            s.createIndex('date','date');
+          }
+          if (!d.objectStoreNames.contains('sets')) {
+            const s = d.createObjectStore('sets', {keyPath:'id',autoIncrement:true});
+            s.createIndex('sessionId','sessionId');
+            s.createIndex('exerciseId','exerciseId');
+          }
+        };
+        r.onsuccess = e => { _db = e.target.result; ok(); };
+        r.onerror = fail;
+      });
+    },
+
+    async seed() {
+      const ex = await p(() => store('exercises').getAll());
+      if (ex.length === 0) for (const e of DEFAULT_EXERCISES) await p(() => store('exercises','readwrite').add(e));
+    },
+
+    async getExercises() {
+      const ex = await p(() => store('exercises').getAll());
+      return ex.sort((a,b) => a.muscleGroup < b.muscleGroup ? -1 : a.muscleGroup > b.muscleGroup ? 1 : a.name.localeCompare(b.name));
+    },
+
+    async addExercise(name, muscleGroup) { return p(() => store('exercises','readwrite').add({name, muscleGroup})); },
+
+    async deleteExercise(id) {
+      const sets = await p(() => store('sets').index('exerciseId').getAll(id));
+      const tx = _db.transaction(['sets','exercises'],'readwrite');
+      for (const s of sets) tx.objectStore('sets').delete(s.id);
+      tx.objectStore('exercises').delete(id);
+      return new Promise((ok,fail) => { tx.oncomplete = ok; tx.onerror = fail; });
+    },
+
+    async getSessions() {
+      const sessions = await p(() => store('sessions').getAll());
+      const allSets = await p(() => store('sets').getAll());
+      const stats = {};
+      for (const s of allSets) {
+        if (!stats[s.sessionId]) stats[s.sessionId] = {workingSets:0};
+        if (s.setType === 'working') stats[s.sessionId].workingSets++;
+      }
+      return sessions.sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id)
+                     .map(s => ({...s, workingSets: stats[s.id]?.workingSets || 0}));
+    },
+
+    async createSession(data) { return p(() => store('sessions','readwrite').add({date: new Date().toISOString().slice(0,10), startedAt: Date.now(), ...data})); },
+    async getSession(id)      { return p(() => store('sessions').get(id)); },
+
+    async deleteSession(id) {
+      const sets = await p(() => store('sets').index('sessionId').getAll(id));
+      const tx = _db.transaction(['sets','sessions'],'readwrite');
+      for (const s of sets) tx.objectStore('sets').delete(s.id);
+      tx.objectStore('sessions').delete(id);
+      return new Promise((ok,fail) => { tx.oncomplete = ok; tx.onerror = fail; });
+    },
+
+    async getSetsForSession(sessionId) {
+      const sets = await p(() => store('sets').index('sessionId').getAll(sessionId));
+      const exs = await this.getExercises();
+      const exMap = Object.fromEntries(exs.map(e => [e.id, e]));
+      return sets.sort((a,b) => (a.createdAt||0) - (b.createdAt||0))
+                 .map(s => ({...s, exerciseName: exMap[s.exerciseId]?.name||'?', muscleGroup: exMap[s.exerciseId]?.muscleGroup||''}));
+    },
+
+    async logSet(data)    { return p(() => store('sets','readwrite').add({createdAt:Date.now(), setType:'working', failureReached:false, rpe:null, preExhaustPair:null, ...data})); },
+    async deleteSet(id)   { return p(() => store('sets','readwrite').delete(id)); },
+
+    async getNextSetNumber(sessionId, exerciseId) {
+      const sets = await p(() => store('sets').index('sessionId').getAll(sessionId));
+      return sets.filter(s => s.exerciseId === exerciseId).length + 1;
+    },
+
+    async getLastWeight(exerciseId, excludeSession=null) {
+      const sets = await p(() => store('sets').index('exerciseId').getAll(exerciseId));
+      const candidates = sets.filter(s => ['working','rest_pause','forced'].includes(s.setType) && (!excludeSession || s.sessionId !== excludeSession))
+                             .sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+      return candidates.length ? candidates[0].weightKg : null;
+    },
+
+    async getPRs() {
+      const sets = await p(() => store('sets').getAll());
+      const sessions = await p(() => store('sessions').getAll());
+      const exs = await this.getExercises();
+      const exMap = Object.fromEntries(exs.map(e => [e.id, e]));
+      const sessMap = Object.fromEntries(sessions.map(s => [s.id, s]));
+      const prs = {};
+      for (const s of sets) {
+        if (!['working','rest_pause','forced'].includes(s.setType)) continue;
+        if (!prs[s.exerciseId] || s.weightKg > prs[s.exerciseId].weightKg)
+          prs[s.exerciseId] = {name: exMap[s.exerciseId]?.name||'?', muscleGroup: exMap[s.exerciseId]?.muscleGroup||'', weightKg: s.weightKg, reps: s.reps, date: sessMap[s.sessionId]?.date||''};
+      }
+      return Object.values(prs).sort((a,b) => a.muscleGroup < b.muscleGroup ? -1 : a.muscleGroup > b.muscleGroup ? 1 : a.name.localeCompare(b.name));
+    },
+
+    async getOverloadWarnings(weeks=3) {
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - weeks*7);
+      const cutoffStr = cutoff.toISOString().slice(0,10);
+      const sessions = await p(() => store('sessions').getAll());
+      const recentIds = new Set(sessions.filter(s => s.date >= cutoffStr).map(s => s.id));
+      const sessDate = Object.fromEntries(sessions.map(s => [s.id, s.date]));
+      const sets = await p(() => store('sets').getAll());
+      const exs = await this.getExercises();
+      const exMap = Object.fromEntries(exs.map(e => [e.id, e]));
+      const byEx = {};
+      for (const s of sets) {
+        if (!recentIds.has(s.sessionId)) continue;
+        if (!['working','rest_pause','forced'].includes(s.setType)) continue;
+        const date = sessDate[s.sessionId];
+        if (!byEx[s.exerciseId]) byEx[s.exerciseId] = {};
+        if (!byEx[s.exerciseId][date] || s.weightKg > byEx[s.exerciseId][date]) byEx[s.exerciseId][date] = s.weightKg;
+      }
+      const out = [];
+      for (const [eid, dw] of Object.entries(byEx)) {
+        const vals = Object.values(dw);
+        if (vals.length < 2) continue;
+        if (Math.min(...vals) === Math.max(...vals))
+          out.push({name: exMap[eid]?.name||'?', muscleGroup: exMap[eid]?.muscleGroup||'', sessions: vals.length, weight: Math.max(...vals)});
+      }
+      return out.sort((a,b) => a.name.localeCompare(b.name));
+    },
+
+    async getHistory(exerciseId, limit=20) {
+      const sets = await p(() => store('sets').index('exerciseId').getAll(exerciseId));
+      const sessions = await p(() => store('sessions').getAll());
+      const sessMap = Object.fromEntries(sessions.map(s => [s.id, s]));
+      const bySess = {};
+      for (const s of sets) {
+        if (!['working','rest_pause','forced'].includes(s.setType)) continue;
+        if (!bySess[s.sessionId]) bySess[s.sessionId] = {date: sessMap[s.sessionId]?.date||'', sets:[]};
+        bySess[s.sessionId].sets.push(s);
+      }
+      return Object.values(bySess).map(e => ({
+        date: e.date,
+        maxWeight: Math.max(...e.sets.map(s=>s.weightKg)),
+        maxReps: Math.max(...e.sets.map(s=>s.reps)),
+        hitFailure: e.sets.some(s=>s.failureReached),
+        maxRpe: Math.max(...e.sets.map(s=>s.rpe||0)),
+      })).sort((a,b) => b.date.localeCompare(a.date)).slice(0, limit);
+    },
+  };
+})();
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+
+const S = { activeSessionId: null, startTime: null, clockInt: null, confirmCb: null };
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+
+let _toastT;
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ROUTING
+// ═══════════════════════════════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === id));
+}
+function openModal(id)  { document.getElementById(id)?.classList.add('open'); }
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+// Global close-on-overlay and [data-close] buttons
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => closeModal(btn.dataset.close));
+});
+
+// ═══════════════════════════════════════════════════════════════
+// SESSIONS SCREEN
+// ═══════════════════════════════════════════════════════════════
+
+async function renderSessions() {
+  const sessions = await DB.getSessions();
+  const el = document.getElementById('sessions-list');
+  if (!sessions.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">🏋️</div><p>No sessions yet.<br>Tap <strong>+</strong> to start your first Heavy Duty session.</p></div>`;
+    return;
+  }
+  el.innerHTML = sessions.map(s => {
+    const badges = [];
+    if (s.sleepHrs != null) badges.push(`<span class="badge bb">😴 ${s.sleepHrs}h</span>`);
+    if (s.stress   != null) badges.push(`<span class="badge ${s.stress<=4?'bg':s.stress<=7?'bo':'br'}">stress ${s.stress}/10</span>`);
+    if (s.energy   != null) badges.push(`<span class="badge ${s.energy>=7?'bg':s.energy>=4?'bo':'br'}">energy ${s.energy}/10</span>`);
+    return `<div class="card" onclick="openSession(${s.id})" style="cursor:pointer">
+      <div style="display:flex;align-items:center">
+        <div style="flex:1">
+          <div class="card-title">${s.date}</div>
+          <div class="card-sub">${[s.routineType,s.sessionLabel].filter(Boolean).join(' · ') || 'Free training'}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:var(--text)">${s.workingSets}</div>
+          <div style="font-size:9px;color:var(--muted);letter-spacing:1px">SETS</div>
+        </div>
+      </div>
+      ${badges.length ? `<div class="card-meta">${badges.join('')}</div>` : ''}
+      ${s.notes ? `<div class="card-sub" style="margin-top:5px;font-style:italic">${s.notes}</div>` : ''}
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button class="badge br" onclick="event.stopPropagation();confirmDelete('Delete this session and all its sets?', async()=>{ await DB.deleteSession(${s.id}); renderSessions(); toast('Deleted'); })">DELETE</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function openSession(id) {
+  S.activeSessionId = id;
+  const key = `hd_start_${id}`;
+  if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, Date.now());
+  S.startTime = parseInt(sessionStorage.getItem(key));
+  showScreen('session');
+  await renderActiveSession();
+  startClock();
+}
+
+// ── New session modal ──
+
+async function openNewSessionModal() {
+  const sel = document.getElementById('ns-sess');
+  sel.innerHTML = '<option value="">— Free training —</option>';
+  for (const r of ROUTINES) for (const sess of r.sessions)
+    sel.innerHTML += `<option value="${r.name}|||${sess.label}">${r.name} — ${sess.label}</option>`;
+  ['ns-sleep','ns-stress','ns-energy','ns-notes'].forEach(id => document.getElementById(id).value = '');
+  openModal('m-new-session');
+}
+
+document.getElementById('btn-create-sess').addEventListener('click', async () => {
+  const sessVal = document.getElementById('ns-sess').value;
+  const sleep  = parseFloat(document.getElementById('ns-sleep').value)  || null;
+  const stress = parseInt(document.getElementById('ns-stress').value)   || null;
+  const energy = parseInt(document.getElementById('ns-energy').value)   || null;
+  const notes  = document.getElementById('ns-notes').value.trim();
+  let routineType = '', sessionLabel = '';
+  if (sessVal) { const p = sessVal.split('|||'); routineType = p[0]; sessionLabel = p[1]||''; }
+  const id = await DB.createSession({routineType, sessionLabel, sleepHrs:sleep, stress, energy, notes});
+  closeModal('m-new-session');
+  await renderSessions();
+  await openSession(id);
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ACTIVE SESSION
+// ═══════════════════════════════════════════════════════════════
+
+async function renderActiveSession() {
+  const sess = await DB.getSession(S.activeSessionId);
+  if (!sess) return;
+  const label = [sess.routineType, sess.sessionLabel].filter(Boolean).join(' · ') || sess.date;
+  document.getElementById('sess-title').textContent = label;
+  const items = [];
+  if (sess.sleepHrs != null) items.push(`<div class="ready-item">😴 <strong>${sess.sleepHrs}h</strong></div>`);
+  if (sess.stress   != null) items.push(`<div class="ready-item">😤 stress <strong>${sess.stress}/10</strong></div>`);
+  if (sess.energy   != null) items.push(`<div class="ready-item">⚡ energy <strong>${sess.energy}/10</strong></div>`);
+  const strip = document.getElementById('ready-strip');
+  strip.innerHTML = items.join('');
+  strip.style.display = items.length ? 'flex' : 'none';
+  await renderSets();
+}
+
+async function renderSets() {
+  const sets = await DB.getSetsForSession(S.activeSessionId);
+  const el = document.getElementById('sets-list');
+  if (!sets.length) {
+    el.innerHTML = `<div class="empty"><p>No sets yet.<br>Tap <strong>＋ Set</strong> to log your first set,<br>or <strong>⚡ Pre-Ex</strong> for a pre-exhaust pair.</p></div>`;
+    return;
+  }
+  const done = new Set();
+  let html = '';
+  for (const s of sets) {
+    if (done.has(s.id)) continue;
+    if (s.preExhaustPair) {
+      const group = sets.filter(x => x.preExhaustPair === s.preExhaustPair);
+      group.forEach(x => done.add(x.id));
+      html += `<div class="pe-group"><div class="pe-label">⚡ Pre-Exhaust Pair</div>${group.map(setCard).join('')}</div>`;
+    } else {
+      done.add(s.id);
+      html += setCard(s);
+    }
+  }
+  el.innerHTML = html;
+}
+
+function setCard(s) {
+  const tc = TYPE_CLS[s.setType] || 'sw';
+  const tl = TYPE_MAP[s.setType] || 'W';
+  return `<div class="set-card ${tc}">
+    <span class="set-type">${tl}</span>
+    <div class="set-ex">${s.exerciseName}<small>${s.muscleGroup}</small></div>
+    <div class="set-nums">${s.weightKg}×${s.reps}</div>
+    <div class="set-icons">
+      ${s.failureReached ? '<span class="fail-dot" title="Failure reached">✓</span>' : ''}
+      ${s.rpe ? `<span style="font-size:10px;color:var(--muted)">${s.rpe}</span>` : ''}
+      <button class="del-x" onclick="delSet(${s.id})">✕</button>
+    </div>
+  </div>`;
+}
+
+async function delSet(id) {
+  await DB.deleteSet(id);
+  await renderSets();
+  toast('Set removed','warn');
+}
+
+// ── Clock ──
+function startClock() {
+  if (S.clockInt) clearInterval(S.clockInt);
+  const tick = () => {
+    const e = Math.floor((Date.now() - S.startTime) / 1000);
+    const m = Math.floor(e/60), sc = e%60;
+    const el = document.getElementById('sess-timer');
+    if (!el) return;
+    el.textContent = `⏱ ${m}:${String(sc).padStart(2,'0')}`;
+    el.className = e >= 45*60 ? 'danger' : e >= 35*60 ? 'warn' : '';
+    if (e === 45*60) toast('⏰ 45 min — Heavy Duty says stop here!','warn');
+  };
+  tick();
+  S.clockInt = setInterval(tick, 1000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOG SET MODAL
+// ═══════════════════════════════════════════════════════════════
+
+async function openLogSetModal() {
+  const exs = await DB.getExercises();
+  const sel = document.getElementById('ls-ex');
+  sel.innerHTML = exs.map(e => `<option value="${e.id}">${e.name} (${e.muscleGroup})</option>`).join('');
+  document.getElementById('ls-kg').value = '';
+  document.getElementById('ls-reps').value = '';
+  document.getElementById('ls-rpe').value = '';
+  document.getElementById('ls-fail').checked = false;
+  document.getElementById('ls-type').value = 'working';
+  document.getElementById('ls-hint').style.display = 'none';
+
+  const prefill = async () => {
+    const last = await DB.getLastWeight(parseInt(sel.value), S.activeSessionId);
+    const hint = document.getElementById('ls-hint');
+    if (last !== null) { hint.textContent = `Last: ${last} kg`; hint.style.display='block'; hint.className='fhint good'; document.getElementById('ls-kg').value = last; }
+    else { hint.style.display='none'; }
+  };
+  sel.onchange = prefill;
+  await prefill();
+  openModal('m-log-set');
+}
+
+document.getElementById('btn-ls-submit').addEventListener('click', async () => {
+  const exerciseId = parseInt(document.getElementById('ls-ex').value);
+  const weightKg   = parseFloat(document.getElementById('ls-kg').value);
+  const reps       = parseInt(document.getElementById('ls-reps').value);
+  if (!exerciseId || isNaN(weightKg) || isNaN(reps)) { toast('Fill in exercise, weight & reps','err'); return; }
+  const rpe = parseInt(document.getElementById('ls-rpe').value)||null;
+  const setType = document.getElementById('ls-type').value;
+  const failureReached = document.getElementById('ls-fail').checked;
+  const setNumber = await DB.getNextSetNumber(S.activeSessionId, exerciseId);
+  await DB.logSet({sessionId:S.activeSessionId, exerciseId, setNumber, weightKg, reps, setType, rpe, failureReached});
+  closeModal('m-log-set');
+  await renderSets();
+  toast('Set logged 💪');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// PRE-EXHAUST MODAL
+// ═══════════════════════════════════════════════════════════════
+
+async function openPreExModal() {
+  const exs = await DB.getExercises();
+  const opts = exs.map(e => `<option value="${e.id}">${e.name} (${e.muscleGroup})</option>`).join('');
+  document.getElementById('pe-iso-ex').innerHTML = opts;
+  document.getElementById('pe-cmp-ex').innerHTML = opts;
+  document.getElementById('pe-quick').innerHTML = '<option value="">— choose a HD pair —</option>' +
+    PE_PAIRS.map(p => `<option value="${p.iso}|||${p.cmp}">${p.iso} → ${p.cmp} [${p.mg}]</option>`).join('');
+  ['pe-iso-kg','pe-iso-reps','pe-cmp-kg','pe-cmp-reps'].forEach(id => document.getElementById(id).value='');
+
+  document.getElementById('pe-quick').onchange = async function() {
+    if (!this.value) return;
+    const [isoN, cmpN] = this.value.split('|||');
+    const isoEx = exs.find(e => e.name === isoN);
+    const cmpEx = exs.find(e => e.name === cmpN);
+    if (isoEx) { document.getElementById('pe-iso-ex').value = isoEx.id; const l = await DB.getLastWeight(isoEx.id, S.activeSessionId); if (l) document.getElementById('pe-iso-kg').value = l; }
+    if (cmpEx) { document.getElementById('pe-cmp-ex').value = cmpEx.id; const l = await DB.getLastWeight(cmpEx.id, S.activeSessionId); if (l) document.getElementById('pe-cmp-kg').value = l; }
+  };
+  openModal('m-pre-ex');
+}
+
+document.getElementById('btn-pe-submit').addEventListener('click', async () => {
+  const isoId = parseInt(document.getElementById('pe-iso-ex').value);
+  const isoKg = parseFloat(document.getElementById('pe-iso-kg').value);
+  const isoR  = parseInt(document.getElementById('pe-iso-reps').value);
+  const cmpId = parseInt(document.getElementById('pe-cmp-ex').value);
+  const cmpKg = parseFloat(document.getElementById('pe-cmp-kg').value);
+  const cmpR  = parseInt(document.getElementById('pe-cmp-reps').value);
+  if (!isoId||!cmpId||isNaN(isoKg)||isNaN(isoR)||isNaN(cmpKg)||isNaN(cmpR)) { toast('Fill in all fields','err'); return; }
+  const fail = document.getElementById('pe-fail').checked;
+  const pair = Date.now();
+  const isoNo = await DB.getNextSetNumber(S.activeSessionId, isoId);
+  await DB.logSet({sessionId:S.activeSessionId,exerciseId:isoId,setNumber:isoNo,weightKg:isoKg,reps:isoR,setType:'working',failureReached:fail,rpe:fail?10:null,preExhaustPair:pair});
+  const cmpNo = await DB.getNextSetNumber(S.activeSessionId, cmpId);
+  await DB.logSet({sessionId:S.activeSessionId,exerciseId:cmpId,setNumber:cmpNo,weightKg:cmpKg,reps:cmpR,setType:'working',failureReached:fail,rpe:fail?10:null,preExhaustPair:pair});
+  closeModal('m-pre-ex');
+  await renderSets();
+  toast('Pre-exhaust pair logged ⚡');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// REST TIMER
+// ═══════════════════════════════════════════════════════════════
+
+const T = { int:null, end:null, dur:180, running:false };
+
+const tDisp = () => document.getElementById('t-disp');
+const fmtT  = s => { const m=Math.floor(s/60),sc=s%60; return `${m}:${String(sc).padStart(2,'0')}`; };
+
+function setTimer(s) {
+  if (T.int) clearInterval(T.int); T.running=false; T.dur=s;
+  tDisp().textContent = fmtT(s); tDisp().className='timer-disp';
+  document.querySelectorAll('.t-pre').forEach(b => b.classList.remove('active'));
+  document.getElementById('tp'+s)?.classList.add('active');
+}
+
+function startTimer() {
+  if (T.int) clearInterval(T.int);
+  T.end = Date.now() + T.dur*1000; T.running = true;
+  const tick = () => {
+    const r = Math.ceil((T.end - Date.now()) / 1000);
+    if (r <= 0) { tDisp().textContent='GO! 💪'; tDisp().className='timer-disp done'; clearInterval(T.int); T.running=false; if(navigator.vibrate)navigator.vibrate([200,100,200]); }
+    else if (r <= 5) { tDisp().textContent=fmtT(r); tDisp().className='timer-disp urgent'; }
+    else { tDisp().textContent=fmtT(r); tDisp().className='timer-disp'; }
+  };
+  tick(); T.int = setInterval(tick, 250);
+}
+
+function pauseTimer() { if (T.running) { clearInterval(T.int); T.running=false; T.dur=Math.ceil((T.end-Date.now())/1000); } }
+function resetTimer()  { if (T.int) clearInterval(T.int); T.running=false; tDisp().textContent=fmtT(T.dur); tDisp().className='timer-disp'; }
+function closeTimer()  { if (T.int) clearInterval(T.int); closeModal('m-timer'); }
+
+// ═══════════════════════════════════════════════════════════════
+// PROGRESS SCREEN
+// ═══════════════════════════════════════════════════════════════
+
+async function renderProgress() {
+  const exs = await DB.getExercises();
+  const sel = document.getElementById('prog-sel');
+  sel.innerHTML = exs.map(e => `<option value="${e.id}">${e.name} (${e.muscleGroup})</option>`).join('');
+  sel.onchange = () => renderHistory(parseInt(sel.value));
+  if (exs.length) await renderHistory(exs[0].id);
+}
+
+async function renderHistory(exerciseId) {
+  const hist = await DB.getHistory(exerciseId);
+  const el = document.getElementById('prog-content');
+  if (!hist.length) { el.innerHTML=`<div class="empty"><p>No working sets logged for this exercise yet.</p></div>`; return; }
+  const ordered = [...hist].reverse();
+  let html = `<div class="sec-head">HISTORY — LAST ${hist.length} SESSIONS</div>`;
+  let prev = null;
+  for (const h of ordered) {
+    let ac='as', ar='→';
+    if (prev !== null) { if(h.maxWeight>prev){ac='au';ar='↑';}else if(h.maxWeight<prev){ac='ad';ar='↓';} }
+    prev = h.maxWeight;
+    html += `<div class="h-item">
+      <span class="h-date">${h.date}</span>
+      <span class="h-kg">${h.maxWeight} kg</span>
+      <span class="h-arr ${ac}">${ar}</span>
+      <div class="h-meta">${h.maxReps} reps${h.hitFailure?'<br><span style="color:var(--red);font-size:9px">FAIL ✓</span>':''}</div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STATS (PRs + Overload)
+// ═══════════════════════════════════════════════════════════════
+
+async function renderStats() {
+  const [prs, warns] = await Promise.all([DB.getPRs(), DB.getOverloadWarnings()]);
+  const el = document.getElementById('stats-content');
+  let html = `<div class="sec-head">⚠️ PROGRESSIVE OVERLOAD — NO PROGRESS IN 3 WEEKS</div>`;
+  if (!warns.length) {
+    html += `<div class="card" style="text-align:center;color:var(--green);padding:14px">✅ All trained exercises are progressing!</div>`;
+  } else {
+    html += warns.map(w => `<div class="ol-card">
+      <div class="ol-name">⚠️ ${w.name} <span style="font-size:11px;color:var(--muted);font-weight:400">(${w.muscleGroup})</span></div>
+      <div class="ol-detail">Stuck at ${w.weight} kg · ${w.sessions} sessions</div>
+      <div class="ol-tip">→ Try ${(w.weight+0.5).toFixed(1)} kg next session (+0.5 kg micro-load)</div>
+    </div>`).join('');
+  }
+  html += `<div class="sec-head" style="margin-top:16px">🏆 PERSONAL RECORDS</div>`;
+  if (!prs.length) {
+    html += `<div class="empty"><p>No working sets logged yet.</p></div>`;
+  } else {
+    let mg = '';
+    for (const pr of prs) {
+      if (pr.muscleGroup !== mg) { mg = pr.muscleGroup; html += `<div class="mg-head">${mg}</div>`; }
+      html += `<div class="pr-row">
+        <span class="pr-name">${pr.name}</span>
+        <div><div class="pr-kg">${pr.weightKg} kg</div><div class="pr-meta">${pr.reps} reps · ${pr.date}</div></div>
+      </div>`;
+    }
+  }
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ROUTINES SCREEN
+// ═══════════════════════════════════════════════════════════════
+
+function renderRoutines() {
+  let html = ROUTINES.map((r,i) => `
+  <div class="r-card">
+    <div class="r-head" onclick="toggleR('r${i}')">
+      <div><div class="r-title">${r.name}</div><div class="r-desc">${r.desc}</div></div>
+      <span id="rc-r${i}" style="color:var(--muted);font-size:16px">▼</span>
+    </div>
+    <div class="r-body" id="rb-r${i}">
+      ${r.sessions.map(sess => `
+        <div class="r-slabel">${sess.label}</div>
+        ${sess.exs.map(ex => `<div class="r-ex">${ex.pe?'⚡ ':''}<span>${ex.n}</span><span class="r-sets">${ex.s}</span></div>`).join('')}
+      `).join('')}
+    </div>
+  </div>`).join('');
+
+  html += `
+  <div class="r-card">
+    <div class="r-head" onclick="toggleR('proto')">
+      <div><div class="r-title">Core Protocols</div><div class="r-desc">Tempo · warm-up · rest · advanced techniques</div></div>
+      <span id="rc-proto" style="color:var(--muted);font-size:16px">▼</span>
+    </div>
+    <div class="r-body" id="rb-proto">
+      <table class="proto-t">${PROTOCOLS.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+    </div>
+  </div>
+  <div class="r-card">
+    <div class="r-head" onclick="toggleR('pairs')">
+      <div><div class="r-title">Pre-Exhaust Pairs</div><div class="r-desc">Isolation → Compound · transition &lt; 5 sec</div></div>
+      <span id="rc-pairs" style="color:var(--muted);font-size:16px">▼</span>
+    </div>
+    <div class="r-body" id="rb-pairs">
+      ${PE_PAIRS.map(p=>`<div class="r-ex"><span>⚡ ${p.iso} → ${p.cmp}</span><span class="r-sets">${p.mg}</span></div>`).join('')}
+    </div>
+  </div>
+  <div style="text-align:center;padding:22px 12px;color:var(--muted);font-style:italic;font-size:12px;line-height:1.8">
+    "The last rep you cannot complete is the only rep that matters."<br>
+    <strong style="color:var(--red);font-style:normal">— Mike Mentzer</strong>
+  </div>`;
+
+  document.getElementById('routines-content').innerHTML = html;
+}
+
+function toggleR(id) {
+  const b = document.getElementById('rb-'+id);
+  const c = document.getElementById('rc-'+id);
+  const o = b.classList.toggle('open');
+  if (c) c.textContent = o ? '▲' : '▼';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXERCISES
+// ═══════════════════════════════════════════════════════════════
+
+async function renderExercises() {
+  const exs = await DB.getExercises();
+  const el = document.getElementById('ex-list');
+  if (!exs.length) { el.innerHTML=`<div class="empty"><p>No exercises. Tap + to add one.</p></div>`; return; }
+  let html = '', mg = '';
+  for (const e of exs) {
+    if (e.muscleGroup !== mg) { mg = e.muscleGroup; html += `<div class="mg-head">${mg||'Other'}</div>`; }
+    html += `<div class="ex-row"><span>${e.name}</span>
+      <button class="badge br" onclick="confirmDelete('Delete "${e.name}" and all its sets?', async()=>{ await DB.deleteExercise(${e.id}); renderExercises(); toast('Deleted','warn'); })">DEL</button>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+document.getElementById('btn-ae-submit').addEventListener('click', async () => {
+  const name = document.getElementById('ae-name').value.trim();
+  const grp  = document.getElementById('ae-group').value.trim();
+  if (!name) { toast('Name required','err'); return; }
+  await DB.addExercise(name, grp);
+  closeModal('m-add-ex');
+  await renderExercises();
+  toast('Exercise added');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// CONFIRM UTIL
+// ═══════════════════════════════════════════════════════════════
+
+function confirmDelete(msg, cb) {
+  document.getElementById('confirm-msg').textContent = msg;
+  S.confirmCb = cb;
+  openModal('m-confirm');
+}
+document.getElementById('btn-confirm-yes').addEventListener('click', () => { if (S.confirmCb) S.confirmCb(); closeModal('m-confirm'); });
+
+// ═══════════════════════════════════════════════════════════════
+// NAV WIRING
+// ═══════════════════════════════════════════════════════════════
+
+document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', async () => {
+  const sc = btn.dataset.screen;
+  showScreen(sc);
+  if (sc==='sessions') await renderSessions();
+  if (sc==='progress') await renderProgress();
+  if (sc==='stats')    await renderStats();
+  if (sc==='routines') renderRoutines();
+  if (sc==='more')     await renderExercises();
+}));
+
+document.getElementById('btn-back').addEventListener('click', () => {
+  if (S.clockInt) clearInterval(S.clockInt);
+  S.activeSessionId = null;
+  showScreen('sessions');
+  renderSessions();
+});
+
+document.getElementById('fab-new').addEventListener('click', openNewSessionModal);
+document.getElementById('btn-log-set').addEventListener('click', openLogSetModal);
+document.getElementById('btn-pre-ex').addEventListener('click', openPreExModal);
+document.getElementById('btn-timer').addEventListener('click', () => { setTimer(180); openModal('m-timer'); });
+document.getElementById('btn-add-ex').addEventListener('click', () => {
+  document.getElementById('ae-name').value=''; document.getElementById('ae-group').value='';
+  openModal('m-add-ex');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+
+(async () => {
+  await DB.init();
+  await DB.seed();
+  await renderSessions();
+  renderRoutines();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
